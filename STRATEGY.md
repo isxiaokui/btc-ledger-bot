@@ -80,6 +80,40 @@ practice window — not on any single price move:
 All three round trips hit the +2% take-profit (RAY, then SOL twice).
 No stop-loss and no brake was triggered on practice.
 
+## Revision (Dec 9): validation sweep
+
+The entry was first written in one pass, so the platform's check asked
+for a real revision. I ran the entry through the exact ledger replica
+and tested every change I could think of before touching the code:
+
+* **Take-profit:** 2% is the optimum — 1.5% scores 1.0358, 2.5% scores
+  1.0008, 3% scores 1.0044. The bounce after a dip is short; a higher
+  target is rarely reached and a lower one leaves money behind.
+* **Dip threshold:** −1.5% is the optimum — −2.0% scores 0.9983 (too
+  few trades), −1.2% scores 0.9765 (too many losers).
+* **Trend horizon:** 24 candles is the optimum — 12 or 48 both score
+  1.0284, each missing the first-half trade.
+* **Stop / trailing / hold levels:** −0.8%, 0.3% and 8 candles never
+  bind on practice, so they are pure risk controls for the unseen
+  window, not fitted values.
+* **Waiting for confirmation hurts:** requiring a 1-candle uptick
+  before buying scores 0.9760 with only 1 round trip — the bounce is
+  fast, and waiting a candle misses it. Buy the dip at once.
+* **Exits on the candle range hurt:** triggering take-profit on the
+  high and stops on the low scores 0.9785 (intra-candle noise
+  whipsaws the stops); take-profit on the high alone scores 1.0221
+  (the fill lags a candle behind the spike). Close-based exits only.
+* **Strongest-trend selection is identical** (1.0434): only one asset
+  qualifies at a time on practice, so the deepest-dip rule stands.
+
+No change improves the practice score, so none was made to chase it.
+The one code change is a real off-by-one: `MAX_HOLD` used to count
+from the buy *decision*, but the position only exists from the fill
+at the next candle's open, so the cap really held 7 candles. It now
+counts from the fill (`hold_since = step + 1`), matching the
+documented 8-candle cap. Practice score unchanged: 1.0434 full,
+1.0115 first half, 1.0284 second half, 6 trades.
+
 ## Honest limitation
 
 The practice leaderboard's top score is 1.4295, shared exactly by several

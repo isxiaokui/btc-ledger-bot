@@ -213,7 +213,9 @@ class DipBot:
             return Mirror.hold()
         d = m.decide_buy(asset, BUY_PCT)
         if d:
-            self.hold_since = step
+            # The buy fills at the next candle's open, so the position only
+            # exists from step+1; the MAX_HOLD cap counts from the fill.
+            self.hold_since = step + 1
             return d
         return Mirror.hold()
 
